@@ -1,0 +1,27 @@
+# FastAPI
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+python-multipart>=0.0.9,<1.0
+
+# Configuration
+pydantic-settings>=2.0,<3.0
+python-dotenv>=1.0,<2.0
+
+# AWS
+boto3>=1.40,<2.0
+
+# LangChain
+langchain-core>=1.0,<2.0
+langchain-openai>=1.0,<2.0
+langchain-text-splitters>=1.0,<2.0
+
+# PDF processing
+pypdf>=5.0,<7.0
+
+#postgres
+psycopg[binary]>=3.2,<4.0
+langchain-postgres>=0.0.19,<0.1
+
+#frontend
+streamlit
+requests
