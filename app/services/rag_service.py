@@ -137,13 +137,13 @@ def get_document_retriever(document_ids: list[int], k: int = 4):
     return retriever
 
 
-def generate_answer(question: str, retrieved_documents: list[Document]) -> str:
+def generate_answer(question: str, retrieved_documents: list[Document]) -> tuple[str, dict | None]:
 
     if not question.strip():
         raise ValueError("Question cannot be empty.")
 
     if not retrieved_documents:
-        return "I couldn't find relevant information in the uploaded documents."
+        return "I couldn't find relevant information in the uploaded documents.", None
 
     # Combine retrieved chunks into a single context for the LLM
     context = "\n\n".join(
@@ -173,9 +173,20 @@ def generate_answer(question: str, retrieved_documents: list[Document]) -> str:
         ("human", f"Document Context:\n{context}\n\nQuestion:\n{question}")
     ])
 
+    # Extract token usage reported by the LLM provider through LangChain metadata
+    usage_metadata = response.usage_metadata
+    token_usage = None
+
+    if usage_metadata:
+        token_usage = {
+            "input_tokens": usage_metadata.get("input_tokens"),
+            "output_tokens": usage_metadata.get("output_tokens"),
+            "total_tokens": usage_metadata.get("total_tokens")
+        }
+
     for content_block in response.content:
         if isinstance(content_block, dict) and content_block.get("type") == "text":
-            return content_block["text"]
+            return content_block["text"], token_usage
 
     raise ValueError("LLM response does not contain a text answer.")
 
@@ -200,7 +211,9 @@ if __name__ == "__main__":
     print(f"Retrieved chunks: {len(retrieved_documents)}")
 
     # Generate an answer using the retrieved context
-    answer = generate_answer(question, retrieved_documents)
+    answer, token_usage = generate_answer(question, retrieved_documents)
 
     print("\nGenerated Answer:")
     print(answer)
+    print("\nToken Usage:")
+    print(token_usage)

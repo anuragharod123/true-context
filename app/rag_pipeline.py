@@ -46,7 +46,7 @@ def process_document(document_id: int) -> dict:
         # Split extracted page text into smaller chunks
         chunks = split_documents(pages)
 
-        # Generate one embedding vector for each text chunk
+        # Generate one embedding vector for each chunk
         embeddings = generate_embeddings(chunks)
 
         # Prepare chunk records with their corresponding embeddings
@@ -105,8 +105,8 @@ def ask_question(question: str, k: int = 3) -> dict:
     retriever = get_document_retriever(document_ids=ready_document_ids, k=k)
     retrieved_documents = retriever.invoke(question)
 
-    # Generate an answer using the retrieved context
-    answer = generate_answer(question, retrieved_documents)
+    # Generate an answer using the retrieved context and capture LLM token usage
+    answer, token_usage = generate_answer(question, retrieved_documents)
 
     # Collect unique document IDs from retrieved chunks
     source_document_ids = set()
@@ -125,24 +125,38 @@ def ask_question(question: str, k: int = 3) -> dict:
             if document is not None:
                 source_documents[source_document_id] = document["filename"]
 
-    # Collect source information for the answer
+    # Collect source information and retrieved text for evaluation
     sources = []
+    retrieved_context = []
 
     for retrieved_document in retrieved_documents:
 
         source_document_id = retrieved_document.metadata.get("document_id")
+        filename = source_documents.get(source_document_id, "Unknown")
+        page_number = retrieved_document.metadata.get("page_number")
+        chunk_index = retrieved_document.metadata.get("chunk_index")
 
         sources.append({
-            "filename": source_documents.get(source_document_id, "Unknown"),
-            "page_number": retrieved_document.metadata.get("page_number"),
-            "chunk_index": retrieved_document.metadata.get("chunk_index")
+            "filename": filename,
+            "page_number": page_number,
+            "chunk_index": chunk_index
+        })
+
+        retrieved_context.append({
+            "content": retrieved_document.page_content,
+            "filename": filename,
+            "document_id": source_document_id,
+            "page_number": page_number,
+            "chunk_index": chunk_index
         })
 
     return {
         "question": question,
         "answer": answer,
         "retrieved_chunks": len(retrieved_documents),
-        "sources": sources
+        "retrieved_context": retrieved_context,
+        "sources": sources,
+        "token_usage": token_usage
     }
 
 
