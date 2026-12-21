@@ -3,9 +3,9 @@ import uuid
 import logging
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
-from app.database import get_connection, list_documents, delete_document_by_id
+from app.services.database_service import get_connection, list_documents, delete_document_by_id
 from app.services.s3_service import upload_to_s3, delete_from_s3
-from app.rag_pipeline import process_document, DocumentNotFoundError, DocumentNotReadyError
+from app.rag_pipeline import process_document, DocumentNotFoundError
 
 
 logger = logging.getLogger(__name__)

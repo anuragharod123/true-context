@@ -1,6 +1,6 @@
 import logging
 
-from app.database import get_document_by_id, get_ready_document_ids, update_document_status, store_document_chunks
+from app.services.database_service import get_document_by_id, get_ready_document_ids, update_document_status, store_document_chunks
 from app.services.s3_service import download_from_s3
 from app.services.rag_service import extract_pdf_text, split_documents, generate_embeddings, get_document_retriever, generate_answer
 
@@ -158,19 +158,3 @@ def ask_question(question: str, k: int = 3) -> dict:
         "sources": sources,
         "token_usage": token_usage
     }
-
-
-if __name__ == "__main__":
-
-    # Test the complete document ingestion pipeline
-    document_id = 34
-
-    result = process_document(document_id)
-
-    print("\nDocument processing completed successfully!")
-    print(f"Document ID: {result['document_id']}")
-    print(f"Filename: {result['filename']}")
-    print(f"Pages extracted: {result['pages_extracted']}")
-    print(f"Chunks generated: {result['chunks_generated']}")
-    print(f"Chunks stored: {result['chunks_stored']}")
-    print(f"Status: {result['status']}")

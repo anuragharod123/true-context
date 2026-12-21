@@ -11,13 +11,14 @@ def get_connection():
         dbname=DB_NAME,
         user=DB_USER,
         password=DB_PASSWORD,
-        connect_timeout=10,
-        sslmode="require"
+        connect_timeout=10,   #To prevent our application from waiting indefinitely when the database is unreachable or unresponsive.
+        sslmode="require"     #TrueContext connects to PostgreSQL over a network, so we want to protect database credentials and application data during transmission.
     )
 
 
 def get_document_by_id(document_id: int) -> dict | None:
 
+    #with statement is used for automatic resource management.
     with get_connection() as connection:
 
         result = connection.execute(
@@ -31,7 +32,8 @@ def get_document_by_id(document_id: int) -> dict | None:
                 status,
                 error_message
             FROM documents
-            WHERE id = %s;
+            WHERE id 
+            = %s;
             """,
             (document_id,)
         ).fetchone()
@@ -182,7 +184,6 @@ def store_document_chunks(document_id: int, chunk_records: list[dict]) -> int:
     with get_connection() as connection:
 
         # Delete previously stored chunks so reprocessing replaces old data
-        # Both deletion and insertion happen in one transaction
         connection.execute(
             "DELETE FROM document_chunks WHERE document_id = %s;",
             (document_id,)
@@ -202,35 +203,3 @@ def store_document_chunks(document_id: int, chunk_records: list[dict]) -> int:
 
     # Return the number of chunks successfully stored
     return len(records)
-
-
-if __name__ == "__main__":
-
-    # Test database connection
-    # with manages the connection context and automatically closes it after the block
-    with get_connection() as connection:
-
-        result = connection.execute(
-            "SELECT current_database(), current_user;"
-        ).fetchone()
-
-        print("Connected successfully!")
-        print(f"Database: {result[0]}")
-        print(f"User: {result[1]}")
-
-        # Verify that both existing tables are accessible
-        tables = connection.execute(
-            """
-            SELECT table_name
-            FROM information_schema.tables
-            WHERE table_schema = 'public'
-            AND table_name IN ('documents', 'document_chunks')
-            ORDER BY table_name;
-            """
-        ).fetchall()
-
-        for table in tables:
-            print(table[0])
-
-        # Display IDs of all successfully processed documents
-        print("Ready document IDs:", get_ready_document_ids())

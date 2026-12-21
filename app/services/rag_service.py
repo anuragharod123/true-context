@@ -93,7 +93,7 @@ def get_document_retriever(document_ids: list[int], k: int = 4):
     if not document_ids:
         raise ValueError("No processed documents available for retrieval.")
 
-    # Create the database connection URL for LangChain
+    # Create the database connection url for LangChain
     connection_url = URL.create(
         drivername="postgresql+asyncpg",
         username=DB_USER,
@@ -103,7 +103,7 @@ def get_document_retriever(document_ids: list[int], k: int = 4):
         database=DB_NAME
     )
 
-    # Create LangChain's PostgreSQL engine
+    # Create PostgreSQL engine for LangChain's PGVectorStore
     pg_engine = PGEngine.from_connection_string(
         url=connection_url,
         connect_args={"ssl": "require"}
@@ -128,7 +128,7 @@ def get_document_retriever(document_ids: list[int], k: int = 4):
             "k": k,
             "filter": {
                 "document_id": {
-                    "$in": document_ids
+                    "$in": document_ids   #Filter to only include chunks from the specified document IDs
                 }
             }
         }
@@ -189,31 +189,3 @@ def generate_answer(question: str, retrieved_documents: list[Document]) -> tuple
             return content_block["text"], token_usage
 
     raise ValueError("LLM response does not contain a text answer.")
-
-
-if __name__ == "__main__":
-
-    from app.database import get_ready_document_ids
-
-    # Fetch IDs of all successfully processed documents
-    ready_document_ids = get_ready_document_ids()
-
-    print(f"Ready document IDs: {ready_document_ids}")
-
-    # Test retrieval and answer generation across all ready documents
-    question = "What technologies have I worked with?"
-
-    retriever = get_document_retriever(document_ids=ready_document_ids, k=1)
-
-    retrieved_documents = retriever.invoke(question)
-
-    print(f"\nQuestion: {question}")
-    print(f"Retrieved chunks: {len(retrieved_documents)}")
-
-    # Generate an answer using the retrieved context
-    answer, token_usage = generate_answer(question, retrieved_documents)
-
-    print("\nGenerated Answer:")
-    print(answer)
-    print("\nToken Usage:")
-    print(token_usage)

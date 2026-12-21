@@ -25,7 +25,6 @@ def upload_to_s3(file_obj, s3_key: str):
     )
 
 
-
 #The PDF is downloaded from S3 into memory as a BytesIO object. Later, pypdf will read this object directly.
 def download_from_s3(s3_key: str) -> BytesIO:
 
